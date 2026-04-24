@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}JobConnect – Find Your Dream Job{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <h1>Find Your <em>Dream Job</em><br>With JobConnect</h1>
+    <p>Connecting talented professionals with top recruiters across India. Search, apply, and land your next role.</p>
+    <form class="hero-search" method="get" action="{% url 'job_list' %}">
+      <input type="text" name="q" placeholder="Job title, skills or company…" />
+      <button type="submit">Search Jobs</button>
+    </form>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <strong>{{ total_jobs }}+</strong>
+        <span>Live Jobs</span>
+      </div>
+      <div class="hero-stat">
+        <strong>{{ total_companies }}+</strong>
+        <span>Companies</span>
+      </div>
+      <div class="hero-stat">
+        <strong>10K+</strong>
+        <span>Job Seekers</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RECENT JOBS -->
+<section class="page-section">
+  <div class="container">
+    <div class="d-flex justify-between align-center mb-3">
+      <div>
+        <h2 class="section-title">Latest Opportunities</h2>
+        <p class="section-sub">Freshly posted jobs from top companies</p>
+      </div>
+      <a href="{% url 'job_list' %}" class="btn btn-outline">View All Jobs →</a>
+    </div>
+
+    {% if recent_jobs %}
+      <div class="jobs-grid">
+        {% for job in recent_jobs %}
+          <a href="{% url 'job_detail' job.pk %}" class="job-card">
+            <div class="job-card-header">
+              <div class="company-logo">{{ job.company|slice:":2"|upper }}</div>
+              <div>
+                <div class="job-card-title">{{ job.title }}</div>
+                <div class="job-card-company">🏢 {{ job.company }} · 📍 {{ job.location }}</div>
+              </div>
+            </div>
+            <div class="job-card-meta">
+              <span class="meta-tag">{{ job.get_job_type_display }}</span>
+              <span class="meta-tag">{{ job.get_experience_display }}</span>
+              <span class="meta-tag salary">{{ job.get_salary_display }}</span>
+            </div>
+            <div class="job-card-footer">
+              <span class="job-card-date">{{ job.created_at|timesince }} ago</span>
+              <span class="badge badge-success">{{ job.vacancies }} opening{{ job.vacancies|pluralize }}</span>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="icon">🔍</div>
+        <h3>No jobs posted yet</h3>
+        <p>Check back soon or be the first to post one!</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section style="background:white; padding: 3rem 0; border-top: 1px solid var(--border);">
+  <div class="container">
+    <h2 class="section-title" style="text-align:center">How It Works</h2>
+    <p class="section-sub" style="text-align:center;margin-bottom:2.5rem">Get started in 3 easy steps</p>
+    <div class="grid-3" style="text-align:center;max-width:800px;margin:0 auto">
+      <div>
+        <div style="font-size:2.5rem;margin-bottom:.75rem">📝</div>
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:.5rem">Create Account</h3>
+        <p style="font-size:13px;color:var(--gray-500)">Register as a Job Seeker or Recruiter and complete your profile.</p>
+      </div>
+      <div>
+        <div style="font-size:2.5rem;margin-bottom:.75rem">🔍</div>
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:.5rem">Search & Apply</h3>
+        <p style="font-size:13px;color:var(--gray-500)">Browse jobs, filter by skills and location, upload your resume and apply.</p>
+      </div>
+      <div>
+        <div style="font-size:2.5rem;margin-bottom:.75rem">🎉</div>
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:.5rem">Get Hired</h3>
+        <p style="font-size:13px;color:var(--gray-500)">Track your applications and get notified when recruiters respond.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if not user.is_authenticated %}
+<!-- CTA -->
+<section style="background:linear-gradient(135deg,#1e3a8a,#2563eb);color:white;padding:3rem 1.5rem;text-align:center;">
+  <h2 style="font-family:var(--font-display);font-size:1.8rem;font-weight:800;margin-bottom:.75rem">Ready to Get Started?</h2>
+  <p style="opacity:.8;margin-bottom:1.5rem">Join thousands of job seekers and recruiters already using JobConnect.</p>
+  <a href="{% url 'register' %}" class="btn btn-lg" style="background:white;color:var(--primary)">Create Free Account →</a>
+</section>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Register – JobConnect{% endblock %}
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card">
+    <h1 class="auth-title">Create Account</h1>
+    <p class="auth-sub">Join JobConnect — it's free!</p>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      <!-- Role Selector -->
+      <div class="form-group">
+        <label class="form-label">I want to…</label>
+        <div class="role-select" id="roleSelect">
+          <label class="role-option" id="role-seeker">
+            <input type="radio" name="role" value="seeker" checked />
+            <div class="role-icon">🔍</div>
+            <div class="role-label">Find a Job</div>
+            <div class="role-desc">Job Seeker</div>
+          </label>
+          <label class="role-option" id="role-recruiter">
+            <input type="radio" name="role" value="recruiter" />
+            <div class="role-icon">🏢</div>
+            <div class="role-label">Hire Talent</div>
+            <div class="role-desc">Recruiter</div>
+          </label>
+        </div>
+        {% if form.role.errors %}<div class="form-error">{{ form.role.errors }}</div>{% endif %}
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">First Name</label>
+          {{ form.first_name }}
+          {{ form.first_name.errors }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name</label>
+          {{ form.last_name }}
+          {{ form.last_name.errors }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        {{ form.username }}
+        {{ form.username.errors }}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        {{ form.email }}
+        {{ form.email.errors }}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Phone (optional)</label>
+        {{ form.phone }}
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          {{ form.password1 }}
+          {{ form.password1.errors }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm Password</label>
+          {{ form.password2 }}
+          {{ form.password2.errors }}
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top:.5rem">Create Account</button>
+    </form>
+
+    <div class="auth-divider"><span>Already have an account?</span></div>
+    <a href="{% url 'login' %}" class="btn btn-outline btn-block">Sign In</a>
+  </div>
+</div>
+
+<script>
+  const opts = document.querySelectorAll('.role-option');
+  opts.forEach(opt => {
+    opt.addEventListener('click', () => {
+      opts.forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+      opt.querySelector('input').checked = true;
+    });
+  });
+  document.querySelector('#role-seeker').classList.add('selected');
+</script>
+{% endblock %}

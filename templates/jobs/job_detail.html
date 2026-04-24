@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}{{ job.title }} – JobConnect{% endblock %}
+{% block content %}
+<div class="container page-section">
+  <div class="layout-sidebar">
+
+    <!-- MAIN CONTENT -->
+    <div style="grid-column: 1 / -1"><!-- full width header -->
+      <div class="job-detail-header">
+        <div class="d-flex align-center gap-2 mb-2">
+          <div class="company-logo" style="width:56px;height:56px;font-size:16px">{{ job.company|slice:":2"|upper }}</div>
+          <div>
+            <h1 class="job-detail-title">{{ job.title }}</h1>
+            <p class="text-muted">🏢 {{ job.company }} &nbsp;·&nbsp; 📍 {{ job.location }}</p>
+          </div>
+        </div>
+        <div class="d-flex flex-wrap gap-1 mb-3">
+          <span class="badge badge-primary">{{ job.get_job_type_display }}</span>
+          <span class="badge badge-secondary">{{ job.get_experience_display }}</span>
+          <span class="badge badge-success">{{ job.get_salary_display }}</span>
+          <span class="badge badge-info">{{ job.vacancies }} opening{{ job.vacancies|pluralize }}</span>
+        </div>
+        <div class="d-flex gap-1 align-center">
+          {% if user.is_authenticated %}
+            {% if has_applied %}
+              <span class="badge badge-success" style="font-size:13px;padding:8px 16px">✓ Already Applied</span>
+            {% elif not user.is_recruiter %}
+              <a href="{% url 'apply_job' job.pk %}" class="btn btn-primary btn-lg">Apply Now →</a>
+            {% elif job.recruiter == user %}
+              <a href="{% url 'edit_job' job.pk %}" class="btn btn-outline">Edit Job</a>
+              <a href="{% url 'job_applicants' job.pk %}" class="btn btn-primary">View Applicants ({{ job.total_applications }})</a>
+            {% endif %}
+          {% else %}
+            <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-primary btn-lg">Login to Apply →</a>
+          {% endif %}
+          <span class="text-muted text-sm" style="margin-left:.5rem">Posted {{ job.created_at|timesince }} ago</span>
+        </div>
+      </div>
+    </div><!-- end full-width header -->
+
+    <!-- LEFT SIDEBAR -->
+    <aside>
+      <div class="sidebar-card mb-2">
+        <div class="card-head">Job Overview</div>
+        <div class="card-body">
+          <table style="width:100%;font-size:13px;border-collapse:collapse">
+            <tr><td style="color:var(--gray-500);padding:6px 0">📋 Type</td><td style="font-weight:600;text-align:right">{{ job.get_job_type_display }}</td></tr>
+            <tr><td style="color:var(--gray-500);padding:6px 0">🎓 Qual.</td><td style="font-weight:600;text-align:right">{{ job.qualification }}</td></tr>
+            <tr><td style="color:var(--gray-500);padding:6px 0">💼 Exp.</td><td style="font-weight:600;text-align:right">{{ job.get_experience_display }}</td></tr>
+            <tr><td style="color:var(--gray-500);padding:6px 0">💰 Salary</td><td style="font-weight:600;text-align:right">{{ job.get_salary_display }}</td></tr>
+            <tr><td style="color:var(--gray-500);padding:6px 0">🪑 Seats</td><td style="font-weight:600;text-align:right">{{ job.vacancies }}</td></tr>
+            {% if job.deadline %}<tr><td style="color:var(--gray-500);padding:6px 0">📅 Deadline</td><td style="font-weight:600;text-align:right">{{ job.deadline }}</td></tr>{% endif %}
+          </table>
+        </div>
+      </div>
+
+      <div class="sidebar-card">
+        <div class="card-head">Required Skills</div>
+        <div class="card-body">
+          {% for skill in job.get_skills_list %}
+            <span class="skill-chip">{{ skill }}</span>
+          {% endfor %}
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN RIGHT CONTENT -->
+    <main>
+      <div class="card">
+        <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:1rem">Job Description</h2>
+        <div style="line-height:1.8;color:var(--gray-700);white-space:pre-line">{{ job.description }}</div>
+      </div>
+    </main>
+
+  </div>
+</div>
+{% endblock %}

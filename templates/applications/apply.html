@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Apply – {{ job.title }} – JobConnect{% endblock %}
+{% block content %}
+<div class="container page-section">
+  <div style="max-width:600px;margin:0 auto">
+
+    <!-- Job Summary -->
+    <div class="card mb-3" style="border-left:4px solid var(--primary)">
+      <div class="d-flex align-center gap-2">
+        <div class="company-logo">{{ job.company|slice:":2"|upper }}</div>
+        <div>
+          <div style="font-weight:700;font-size:1rem">{{ job.title }}</div>
+          <div class="text-muted text-sm">{{ job.company }} · {{ job.location }} · {{ job.get_salary_display }}</div>
+        </div>
+      </div>
+    </div>
+
+    <h1 class="section-title mb-1">Submit Your Application</h1>
+    <p class="text-muted mb-3">Upload your resume and add a cover letter to stand out.</p>
+
+    <div class="card">
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        <div class="form-group">
+          <label class="form-label">Resume * <span class="text-muted text-xs">(PDF, DOC, DOCX)</span></label>
+          {{ form.resume }}
+          {{ form.resume.errors }}
+          <div class="form-text">Max file size: 5MB. Accepted formats: PDF, Word</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Cover Letter <span class="text-muted text-xs">(optional)</span></label>
+          {{ form.cover_letter }}
+          {{ form.cover_letter.errors }}
+        </div>
+
+        <div class="d-flex gap-1 mt-2">
+          <button type="submit" class="btn btn-primary btn-lg">🚀 Submit Application</button>
+          <a href="{% url 'job_detail' job.pk %}" class="btn btn-outline btn-lg">Cancel</a>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

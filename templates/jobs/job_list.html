@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Browse Jobs – JobConnect{% endblock %}
+{% block content %}
+<div class="container page-section">
+  <h1 class="section-title mb-1">Browse Jobs</h1>
+  <p class="section-sub">{{ jobs|length }} job{{ jobs|length|pluralize }} found</p>
+
+  <!-- FILTER BAR -->
+  <form method="get" class="filter-bar">
+    <div class="filter-grid">
+      <div class="form-group">
+        <label class="form-label">Search</label>
+        {{ form.q }}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Location</label>
+        {{ form.location }}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Job Type</label>
+        {{ form.job_type }}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Experience</label>
+        {{ form.experience }}
+      </div>
+      <div class="form-group" style="align-self:end">
+        <button type="submit" class="btn btn-primary" style="width:100%">Filter</button>
+      </div>
+    </div>
+    {% if request.GET %}
+      <div style="margin-top:.75rem">
+        <a href="{% url 'job_list' %}" class="text-sm" style="color:var(--danger)">✕ Clear filters</a>
+      </div>
+    {% endif %}
+  </form>
+
+  <!-- JOB CARDS -->
+  {% if jobs %}
+    <div class="jobs-grid">
+      {% for job in jobs %}
+        <div class="job-card" style="cursor:default">
+          <div class="job-card-header">
+            <div class="company-logo">{{ job.company|slice:":2"|upper }}</div>
+            <div>
+              <div class="job-card-title">
+                <a href="{% url 'job_detail' job.pk %}" style="color:inherit;text-decoration:none">{{ job.title }}</a>
+              </div>
+              <div class="job-card-company">🏢 {{ job.company }} &nbsp;·&nbsp; 📍 {{ job.location }}</div>
+            </div>
+          </div>
+
+          <div class="job-card-meta">
+            <span class="meta-tag">{{ job.get_job_type_display }}</span>
+            <span class="meta-tag">{{ job.get_experience_display }}</span>
+            <span class="meta-tag salary">{{ job.get_salary_display }}</span>
+          </div>
+
+          {% if job.get_skills_list %}
+            <div style="display:flex;flex-wrap:wrap;gap:4px">
+              {% for skill in job.get_skills_list|slice:":4" %}
+                <span class="skill-chip">{{ skill }}</span>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <div class="job-card-footer">
+            <span class="job-card-date">{{ job.created_at|timesince }} ago</span>
+            <div style="display:flex;gap:8px;align-items:center">
+              {% if user.is_authenticated %}
+                {% if job.pk in applied_job_ids %}
+                  <span class="badge badge-success">✓ Applied</span>
+                {% elif not user.is_recruiter %}
+                  <a href="{% url 'apply_job' job.pk %}" class="btn btn-primary btn-sm">Apply Now</a>
+                {% endif %}
+              {% else %}
+                <a href="{% url 'login' %}" class="btn btn-primary btn-sm">Apply Now</a>
+              {% endif %}
+              <a href="{% url 'job_detail' job.pk %}" class="btn btn-outline btn-sm">Details</a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="icon">🔍</div>
+      <h3>No jobs match your search</h3>
+      <p>Try adjusting your filters or <a href="{% url 'job_list' %}">view all jobs</a>.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

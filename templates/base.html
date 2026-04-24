@@ -1,0 +1,61 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}JobConnect – Find Your Dream Job{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="{% url 'home' %}" class="navbar-brand">
+      💼 Job<span>Connect</span>
+    </a>
+    <ul class="navbar-nav">
+      <li><a href="{% url 'job_list' %}">Browse Jobs</a></li>
+      {% if user.is_authenticated %}
+        {% if user.is_recruiter %}
+          <li><a href="{% url 'post_job' %}">Post a Job</a></li>
+        {% endif %}
+        <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+        {% if not user.is_recruiter %}
+          <li><a href="{% url 'my_applications' %}">My Applications</a></li>
+        {% endif %}
+        <li><a href="{% url 'profile' %}">
+          <div class="nav-avatar">{{ user.first_name.0|default:user.username.0|upper }}</div>
+        </a></li>
+        <li><a href="{% url 'logout' %}" class="nav-btn">Logout</a></li>
+      {% else %}
+        <li><a href="{% url 'login' %}">Login</a></li>
+        <li><a href="{% url 'register' %}" class="nav-btn">Register</a></li>
+      {% endif %}
+    </ul>
+  </div>
+</nav>
+
+<!-- FLASH MESSAGES -->
+<div class="container" style="margin-top:1rem">
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">
+      {% if message.tags == 'success' %}✅{% elif message.tags == 'error' or message.tags == 'danger' %}❌{% elif message.tags == 'warning' %}⚠️{% else %}ℹ️{% endif %}
+      {{ message }}
+    </div>
+  {% endfor %}
+</div>
+
+{% block content %}{% endblock %}
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2025 <strong>JobConnect</strong> · Built with Django & MySQL · All rights reserved.</p>
+</footer>
+
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
